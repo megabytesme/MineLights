@@ -68,10 +68,15 @@ public class LiveStatusEntry extends AbstractConfigListEntry<Component> {
     }
 
     @Override
+    //? if >=26.4 {
+    /*public void extractRenderState(GuiGraphicsExtractor context, int index, int y, int x,
+                                   int entryWidth, int entryHeight, boolean isHovered) {
+    *///?} else {
     public void extractRenderState(GuiGraphicsExtractor context, int index, int y, int x,
                                    int entryWidth, int entryHeight,
                                    int mouseX, int mouseY,
                                    boolean isHovered, float delta) {
+    //?}
         Component current = supplier.get();
         context.text(Minecraft.getInstance().font, current, x + 2, y + 2, 0xFFFFFF, false);
     }

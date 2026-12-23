@@ -131,9 +131,15 @@ public class KeyListEntry extends TooltipListEntry<List<String>> {
     }
 
     @Override
+    //? if >=26.4 {
+    /*public void extractRenderState(GuiGraphicsExtractor context, int index, int y, int x, int entryWidth,
+            int entryHeight, boolean isHovered) {
+        super.extractRenderState(context, index, y, x, entryWidth, entryHeight, isHovered);
+    *///?} else {
     public void extractRenderState(GuiGraphicsExtractor context, int index, int y, int x, int entryWidth,
             int entryHeight, int mouseX, int mouseY, boolean isHovered, float delta) {
         super.extractRenderState(context, index, y, x, entryWidth, entryHeight, mouseX, mouseY, isHovered, delta);
+    //?}
         AbstractConfigScreen screen = getConfigScreen();
         if (capturing && screen != null && screen.getFocusedBinding() == null) {
             listen();
@@ -158,7 +164,11 @@ public class KeyListEntry extends TooltipListEntry<List<String>> {
             buttonX -= widget.getWidth() + 2;
             widget.setX(buttonX);
             widget.setY(y);
+            //? if >=26.4 {
+            /*widget.extractRenderState(context);
+            *///?} else {
             widget.extractRenderState(context, mouseX, mouseY, delta);
+            //?}
         }
 
         context.text(font, getDisplayedFieldName(), x, y + 6, getPreferredTextColor());
