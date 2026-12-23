@@ -8,7 +8,7 @@ val requestedNeoForgeVersions = providers.gradleProperty("neoforge.versions")
     ?.split(',')
     ?.map(String::trim)
     ?.filter(String::isNotEmpty)
-    ?: listOf("1.20.2", "1.20.5", "1.21.2", "1.21.6", "1.21.8", "1.21.9", "1.21.10", "1.21.11", "26.1", "26.2", "26.3")
+    ?: listOf("1.20.2", "1.20.5", "1.21.2", "1.21.6", "1.21.8", "1.21.9", "1.21.10", "1.21.11", "26.1", "26.2", "26.3", "26.4", "26.4.1")
 
 stonecutter active requestedNeoForgeVersions.first()
 

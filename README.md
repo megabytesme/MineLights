@@ -9,7 +9,7 @@
 
 MineLights is a Minecraft Fabric, Quilt, Forge, NeoForge and Horizon mod that brings your world to life with dynamic RGB lighting effects for your peripherals. It targets Minecraft versions from 1.14.3 onward on Fabric, 1.14.4 onward on Quilt, Forge releases from 1.7.2 onward, NeoForge releases from 1.20.2 onward and Horizon releases (latest nightly, for 26.3).
 
-###### Currently supported: Minecraft 1.14.3 - 26.3 (Fabric), 1.14.4 - 26.3 (Quilt), 1.7.2 - 26.3 (Forge), 1.20.2 - 26.3 (NeoForge) and 26.3 - Latest nightly (Horizon)
+###### Currently supported: Minecraft 1.14.3 - 26.4.1 (Fabric), 1.14.4 - 26.4.1 (Quilt), 1.7.2 - 26.4.1 (Forge), 1.20.2 - 26.4.1 (NeoForge) and 26.3 - Latest nightly (Horizon)
 
 ## Features
 
@@ -17,7 +17,7 @@ MineLights is a Minecraft Fabric, Quilt, Forge, NeoForge and Horizon mod that br
 - **Dynamic Environmental Effects**: Your lighting changes in real-time based on your in-game surroundings.
   - **Biome Colors**: Your keyboard's background color smoothly transitions to match the biome you're in.
   - **Weather Effects**: Experience rain and dramatic lightning flashes during in-game thunderstorms.
-  - **Status Effects**: Your lighting will react when you are on fire, poisoned, or withering.
+  - **Status Effects**: Your lighting reacts when you are on fire, poisoned, withering or frozen.
   - **Block Effects**: Standing in lava, fire, or portals will trigger unique lighting themes.
 - **In-Game Status Bars**: Show health, absorption, hunger, saturation, air, and experience on your chosen keyboard keys. On Minecraft 1.21.6 and later, a locator bar can also track players and waypoints.
 - **Compass**: A compass on your numpad (Extended keyboards only) will appear, if you have a compass, lodestone compass or recovery compass in your inventory! Alternatively it can always be displayed via a toggle in settings, pointing to world spawn, 0, 0, or your player spawn.
