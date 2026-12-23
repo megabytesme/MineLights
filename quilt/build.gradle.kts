@@ -138,7 +138,15 @@ dependencies {
             add("modCompileOnly", "curse.maven:${property("deps.modmenu")}")
         }
     } else {
-        compileOnly(quiltLoader)
+        implementation(quiltLoader)
+        runtimeOnly("org.quiltmc:quilt-json5:1.0.4+final")
+        runtimeOnly("org.quiltmc:quilt-config:1.3.3")
+        runtimeOnly("net.fabricmc:sponge-mixin:0.17.4+mixin.0.8.7")
+        runtimeOnly("org.ow2.asm:asm:9.10.1")
+        runtimeOnly("org.ow2.asm:asm-analysis:9.10.1")
+        runtimeOnly("org.ow2.asm:asm-commons:9.10.1")
+        runtimeOnly("org.ow2.asm:asm-tree:9.10.1")
+        runtimeOnly("org.ow2.asm:asm-util:9.10.1")
         compileOnly("net.fabricmc:fabric-loader:${property("deps.fabric_loader")}")
         if (usesModrinthModDependencies) {
             compileOnly("maven.modrinth:cloth-config:${property("deps.cloth_config")}")
@@ -152,6 +160,16 @@ dependencies {
         }
     }
     compileOnly("me.shedaniel.cloth:basic-math:0.6.1")
+}
+
+if (isUnobfuscatedVersion) {
+    extensions.configure<net.fabricmc.loom.api.LoomGradleExtensionAPI> {
+        runs {
+            named("client") {
+                mainClass.set("org.quiltmc.loader.impl.launch.knot.KnotClient")
+            }
+        }
+    }
 }
 
 java {
@@ -186,6 +204,9 @@ sourceSets {
         if (!stonecutter.eval(stonecutter.current.version, "<1.19.3")) {
             java.exclude("megabytesme/minelights/mixin/ClientPlayerChatMixin.java")
         }
+        if (!stonecutter.eval(stonecutter.current.version, ">=26.4")) {
+            java.exclude("megabytesme/minelights/mixin/ClientCommonPacketListenerMixin.java")
+        }
     }
 }
 
@@ -207,10 +228,17 @@ tasks {
 
     processResources {
         val needsPlayerChatMixin = stonecutter.eval(stonecutter.current.version, "<1.19.3")
+        val needsCommonPacketListenerMixin = stonecutter.eval(stonecutter.current.version, ">=26.4")
         inputs.property("needsPlayerChatMixin", needsPlayerChatMixin)
+        inputs.property("needsCommonPacketListenerMixin", needsCommonPacketListenerMixin)
         if (needsPlayerChatMixin) {
             filesMatching("minelights.mixins.json") {
                 filter { line: String -> line.replace("\"ClientPlayNetworkHandlerMixin\"", "\"ClientPlayNetworkHandlerMixin\", \"ClientPlayerChatMixin\"") }
+            }
+        }
+        if (needsCommonPacketListenerMixin) {
+            filesMatching("minelights.mixins.json") {
+                filter { line: String -> line.replace("\"ClientPlayNetworkHandlerMixin\"", "\"ClientPlayNetworkHandlerMixin\", \"ClientCommonPacketListenerMixin\"") }
             }
         }
         val minecraftTargets = prop("mod.mc_targets").split(Regex("\\s+"))
@@ -233,7 +261,11 @@ tasks {
             "icon" to prop("mod.icon"),
             "cloth_config_mod_id" to clothConfigModId,
             "minecraft_versions_json" to minecraftTargets.joinToString(", ") { "\"=$it\"" },
-            "quilt_loader_version_range" to if (isUnobfuscatedVersion) ">=0.31.0-beta.4" else ">=0.16.0",
+            "quilt_loader_version_range" to when {
+                stonecutter.eval(mcVersion, ">=26.4") -> ">=${prop("deps.quilt_loader")}"
+                isUnobfuscatedVersion -> ">=0.31.0-beta.4"
+                else -> ">=0.16.0"
+            },
             "modmenu_version_constraint" to if (stonecutter.current.version == "1.14.4") {
                 "\"versions\": \">=1.7.18\","
             } else ""

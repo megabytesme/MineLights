@@ -34,7 +34,7 @@ val buildVersion = "$modVersion+$mcVersion-forge"
 val usesLegacyForgeMetadata = mcVersion in setOf("1.7.2", "1.7.10", "1.8", "1.8.8", "1.8.9", "1.9", "1.9.4", "1.10", "1.10.2", "1.11", "1.11.2", "1.12", "1.12.1", "1.12.2")
 val usesMixinConfig = !usesLegacyForgeMetadata && mcVersion !in setOf("1.13.2", "1.14.2", "1.14.3")
 val requiresSrgRuntimeMappings = stonecutter.eval(mcVersion, "<=1.20.4")
-val usesMixinManifest = usesMixinConfig && requiresSrgRuntimeMappings
+val usesMixinManifest = usesMixinConfig && (requiresSrgRuntimeMappings || stonecutter.eval(mcVersion, ">=26.1"))
 val needsMixinRefmap = requiresSrgRuntimeMappings && stonecutter.eval(mcVersion, ">=1.14.4")
 val needsMixinBootstrap = mcVersion in setOf("1.14.4", "1.15", "1.15.1")
 val mixinRefmapFile = layout.buildDirectory.file("tmp/compileJava/minelights.refmap.json")
@@ -64,7 +64,7 @@ val mappingVersion = when (mcVersion) {
 }
 val mcDependency = property("mod.mc_dep").toString()
 val clothConfigVersion = property("deps.cloth_config").toString()
-val usesClothConfig = stonecutter.eval(mcVersion, ">=1.16.3") && mcVersion !in setOf("1.21.4", "26.3")
+val usesClothConfig = stonecutter.eval(mcVersion, ">=1.16.3") && mcVersion !in setOf("1.21.4", "26.3", "26.4", "26.4.1")
 val clothConfigModId = if (stonecutter.eval(mcVersion, ">=1.17.1")) "cloth_config" else "cloth-config"
 val clothConfigProject = if (stonecutter.eval(mcVersion, ">=1.21.5")) "cloth-config-forge" else "cloth-config"
 val clothConfigDependency = if (mcVersion == "1.16.2") {
@@ -218,6 +218,9 @@ java {
 sourceSets.named("main") {
     java.setSrcDirs(listOf(layout.buildDirectory.dir("generated/stonecutter/main/java")))
     java.exclude("megabytesme/minelights/mixin/ClientPlayerChatMixin.java")
+    if (!stonecutter.eval(mcVersion, ">=26.4")) {
+        java.exclude("megabytesme/minelights/mixin/ClientCommonPacketListenerMixin.java")
+    }
     if (!usesClothConfig) {
         java.exclude("megabytesme/minelights/config/ModMenuIntegration.java")
         java.exclude("megabytesme/minelights/config/LiveStatusEntry.java")
@@ -339,6 +342,16 @@ tasks.named<JavaCompile>("compileJava") {
     }
 }
 
+val syncRunClasses = tasks.register<Copy>("syncRunClasses") {
+    dependsOn(tasks.named("compileJava"), tasks.named("processResources"))
+    from(mixinClassesDirectory)
+    into(layout.buildDirectory.dir("sourceSets/main"))
+}
+
+tasks.matching { it.name == "runClient" || it.name == "slimeLauncherMetadataForForge" }.configureEach {
+    dependsOn(syncRunClasses)
+}
+
 tasks.processResources {
     val templateProperties = mapOf(
         "id" to modId,
@@ -358,6 +371,13 @@ tasks.processResources {
     )
 
     templateProperties.forEach(inputs::property)
+    val needsCommonPacketListenerMixin = stonecutter.eval(mcVersion, ">=26.4")
+    inputs.property("needsCommonPacketListenerMixin", needsCommonPacketListenerMixin)
+    if (needsCommonPacketListenerMixin) {
+        filesMatching("minelights.mixins.json") {
+            filter { line: String -> line.replace("\"ClientPlayNetworkHandlerMixin\"", "\"ClientPlayNetworkHandlerMixin\", \"ClientCommonPacketListenerMixin\"") }
+        }
+    }
     if (usesLegacyForgeMetadata) {
         filesMatching("mcmod.info") { expand(templateProperties) }
     } else {
@@ -450,6 +470,7 @@ tasks.processResources {
 }
 
 tasks.named<Jar>("jar") {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     from(mixinClassesDirectory)
     dependsOn(syncSharedSources)
     dependsOn("stonecutterPrepare")

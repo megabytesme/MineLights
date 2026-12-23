@@ -19,6 +19,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 //?}
 
 /** Client-side chat commands for the settings and actions exposed by MineLights. */
@@ -52,28 +53,75 @@ public final class MineLightsCommands {
     /** Adds MineLights to the client command tree after the server sends its command list. */
     @SuppressWarnings("unchecked")
     public static void registerClientCommandSuggestions(Object packetListener) {
-        Class<?> type = packetListener.getClass();
-        while (type != null) {
-            Field[] fields = type.getDeclaredFields();
-            for (Field field : fields) {
-                if (!CommandDispatcher.class.isAssignableFrom(field.getType())) {
+        if (packetListener == null) {
+            return;
+        }
+        try {
+            CommandDispatcher<Object> dispatcher = findCommandDispatcher(packetListener, 2);
+            if (dispatcher != null) {
+                registerCommands(dispatcher);
+                return;
+            }
+        } catch (ReflectiveOperationException | RuntimeException exception) {
+            MineLightsClient.LOGGER.warn("Could not register MineLights client command suggestions.", exception);
+            return;
+        }
+        MineLightsClient.LOGGER.warn("Could not find the client command dispatcher for MineLights suggestions.");
+    }
+
+    @SuppressWarnings("unchecked")
+    private static CommandDispatcher<Object> findCommandDispatcher(Object container, int maxDepth)
+            throws ReflectiveOperationException {
+        if (container == null || maxDepth <= 0) {
+            return null;
+        }
+        // First pass: check direct CommandDispatcher fields on this object's class hierarchy.
+        Class<?> type = container.getClass();
+        while (type != null && type != Object.class) {
+            for (Field field : type.getDeclaredFields()) {
+                if (Modifier.isStatic(field.getModifiers())) {
                     continue;
                 }
-                try {
+                if (CommandDispatcher.class.isAssignableFrom(field.getType())) {
                     field.setAccessible(true);
-                    Object value = field.get(packetListener);
+                    Object value = field.get(container);
                     if (value instanceof CommandDispatcher) {
-                        registerCommands((CommandDispatcher<Object>) value);
-                        return;
+                        return (CommandDispatcher<Object>) value;
                     }
-                } catch (ReflectiveOperationException | RuntimeException exception) {
-                    MineLightsClient.LOGGER.warn("Could not register MineLights client command suggestions.", exception);
-                    return;
                 }
             }
             type = type.getSuperclass();
         }
-        MineLightsClient.LOGGER.warn("Could not find the client command dispatcher for MineLights suggestions.");
+        if (maxDepth <= 1) {
+            return null;
+        }
+        // Second pass (Minecraft 26.4+): unwrap wrapper fields such as SuggestionBox / CommandBox.
+        type = container.getClass();
+        while (type != null && type != Object.class) {
+            for (Field field : type.getDeclaredFields()) {
+                if (Modifier.isStatic(field.getModifiers())) {
+                    continue;
+                }
+                Class<?> fieldType = field.getType();
+                if (fieldType.isPrimitive() || fieldType.getName().startsWith("java.")) {
+                    continue;
+                }
+                String simpleName = fieldType.getSimpleName();
+                if (!simpleName.contains("Command") && !simpleName.contains("Suggestion")) {
+                    continue;
+                }
+                field.setAccessible(true);
+                Object nested = field.get(container);
+                if (nested != null) {
+                    CommandDispatcher<Object> found = findCommandDispatcher(nested, maxDepth - 1);
+                    if (found != null) {
+                        return found;
+                    }
+                }
+            }
+            type = type.getSuperclass();
+        }
+        return null;
     }
 
     public static <S> void registerCommands(CommandDispatcher<S> dispatcher) {
@@ -113,14 +161,14 @@ public final class MineLightsCommands {
                 "device", StringArgumentType.word()).suggests((context, builder) -> {
                     List<String> knownDeviceIds = getDeviceIds();
                     for (int i = 0; i < knownDeviceIds.size(); i++) {
-                        builder.suggest(Integer.toString(i + 1));
+                        suggestMatching(builder, Integer.toString(i + 1));
                     }
                     return builder.buildFuture();
                 });
         deviceSelector.then(RequiredArgumentBuilder.<S, String>argument("state", StringArgumentType.word())
                 .suggests((context, builder) -> {
-                    builder.suggest("on");
-                    builder.suggest("off");
+                    suggestMatching(builder, "on");
+                    suggestMatching(builder, "off");
                     return builder.buildFuture();
                 })
                 .executes(context -> runRegisteredCommand("minelights device "
@@ -149,7 +197,7 @@ public final class MineLightsCommands {
                 "setting", StringArgumentType.word()).suggests((context, builder) -> {
                     for (String settingName : SETTING_NAMES) {
                         if (!"toggle".equals(action) || getBoolean(settingName) != null) {
-                            builder.suggest(settingName);
+                            suggestMatching(builder, settingName);
                         }
                     }
                     return builder.buildFuture();
@@ -170,37 +218,44 @@ public final class MineLightsCommands {
     private static <S> java.util.concurrent.CompletableFuture<com.mojang.brigadier.suggestion.Suggestions>
             suggestSettingValues(String setting, com.mojang.brigadier.suggestion.SuggestionsBuilder builder) {
         if (getBoolean(setting) != null) {
-            builder.suggest("on");
-            builder.suggest("off");
-            builder.suggest("true");
-            builder.suggest("false");
+            suggestMatching(builder, "on");
+            suggestMatching(builder, "off");
+            suggestMatching(builder, "true");
+            suggestMatching(builder, "false");
         } else if ("dimming-mode".equals(normalizeName(setting))) {
-            builder.suggest("local");
-            builder.suggest("sky");
-            builder.suggest("off");
+            suggestMatching(builder, "local");
+            suggestMatching(builder, "sky");
+            suggestMatching(builder, "off");
         } else if ("compass-priority".equals(normalizeName(setting))) {
-            builder.suggest("priority");
-            builder.suggest("standard-first");
-            builder.suggest("lodestone-first");
-            builder.suggest("recovery-first");
+            suggestMatching(builder, "priority");
+            suggestMatching(builder, "standard-first");
+            suggestMatching(builder, "lodestone-first");
+            suggestMatching(builder, "recovery-first");
         } else if ("compass-fallback-target".equals(normalizeName(setting))) {
-            builder.suggest("world-spawn");
-            builder.suggest("origin");
-            builder.suggest("player-spawn");
+            suggestMatching(builder, "world-spawn");
+            suggestMatching(builder, "origin");
+            suggestMatching(builder, "player-spawn");
         } else if ("experience-locator-mode".equals(normalizeName(setting))) {
-            builder.suggest("auto");
-            builder.suggest("experience");
-            builder.suggest("locator");
-            builder.suggest("both");
+            suggestMatching(builder, "auto");
+            suggestMatching(builder, "experience");
+            suggestMatching(builder, "locator");
+            suggestMatching(builder, "both");
         } else if ("min-brightness".equals(normalizeName(setting))) {
-            builder.suggest("0%");
-            builder.suggest("20%");
-            builder.suggest("40%");
-            builder.suggest("60%");
-            builder.suggest("80%");
-            builder.suggest("100%");
+            suggestMatching(builder, "0%");
+            suggestMatching(builder, "20%");
+            suggestMatching(builder, "40%");
+            suggestMatching(builder, "60%");
+            suggestMatching(builder, "80%");
+            suggestMatching(builder, "100%");
         }
         return builder.buildFuture();
+    }
+
+    private static void suggestMatching(com.mojang.brigadier.suggestion.SuggestionsBuilder builder, String candidate) {
+        String remaining = builder.getRemaining().toLowerCase(Locale.ROOT);
+        if (remaining.isEmpty() || candidate.toLowerCase(Locale.ROOT).startsWith(remaining)) {
+            builder.suggest(candidate);
+        }
     }
 
     private static <S> LiteralArgumentBuilder<S> localCommand(String name, String baseCommand) {

@@ -192,6 +192,9 @@ java {
 sourceSets.named("main") {
     java.setSrcDirs(listOf(layout.buildDirectory.dir("generated/stonecutter/main/java")))
     java.exclude("megabytesme/minelights/mixin/ClientPlayerChatMixin.java")
+    if (!stonecutter.eval(mcVersion, ">=26.4")) {
+        java.exclude("megabytesme/minelights/mixin/ClientCommonPacketListenerMixin.java")
+    }
     if (stonecutter.eval(mcVersion, ">=26.1")) {
         java.exclude("megabytesme/minelights/config/LiveLogEntry.java")
         java.exclude("megabytesme/minelights/config/LiveStatusEntry.java")
@@ -238,6 +241,13 @@ tasks.processResources {
     )
 
     props.forEach(inputs::property)
+    val needsCommonPacketListenerMixin = stonecutter.eval(mcVersion, ">=26.4")
+    inputs.property("needsCommonPacketListenerMixin", needsCommonPacketListenerMixin)
+    if (needsCommonPacketListenerMixin) {
+        filesMatching("minelights.mixins.json") {
+            filter { line: String -> line.replace("\"ClientPlayNetworkHandlerMixin\"", "\"ClientPlayNetworkHandlerMixin\", \"ClientCommonPacketListenerMixin\"") }
+        }
+    }
     filesMatching(listOf("META-INF/neoforge.mods.toml", "META-INF/mods.toml")) {
         expand(props)
     }

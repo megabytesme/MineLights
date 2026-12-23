@@ -184,6 +184,9 @@ sourceSets.named("main") {
     if (!stonecutter.eval(stonecutter.current.version, "<1.19.3")) {
         java.exclude("megabytesme/minelights/mixin/ClientPlayerChatMixin.java")
     }
+    if (!stonecutter.eval(stonecutter.current.version, ">=26.4")) {
+        java.exclude("megabytesme/minelights/mixin/ClientCommonPacketListenerMixin.java")
+    }
 }
 
 tasks {
@@ -213,10 +216,17 @@ tasks {
 
     processResources {
         val needsPlayerChatMixin = stonecutter.eval(stonecutter.current.version, "<1.19.3")
+        val needsCommonPacketListenerMixin = stonecutter.eval(stonecutter.current.version, ">=26.4")
         inputs.property("needsPlayerChatMixin", needsPlayerChatMixin)
+        inputs.property("needsCommonPacketListenerMixin", needsCommonPacketListenerMixin)
         if (needsPlayerChatMixin) {
             filesMatching("minelights.mixins.json") {
                 filter { line: String -> line.replace("\"ClientPlayNetworkHandlerMixin\"", "\"ClientPlayNetworkHandlerMixin\", \"ClientPlayerChatMixin\"") }
+            }
+        }
+        if (needsCommonPacketListenerMixin) {
+            filesMatching("minelights.mixins.json") {
+                filter { line: String -> line.replace("\"ClientPlayNetworkHandlerMixin\"", "\"ClientPlayNetworkHandlerMixin\", \"ClientCommonPacketListenerMixin\"") }
             }
         }
         inputs.property("id", project.property("mod.id"))
@@ -255,7 +265,9 @@ tasks {
             "discord" to project.property("mod.discord"),
             "modmenu_entrypoint_class" to "megabytesme.minelights.config.ModMenuIntegration",
             "fabric_api_id" to fabricApiId,
-            "fabric_loader_constraint" to if (stonecutter.current.version == "26.3") ">=0.20.1" else "*"
+            "fabric_loader_constraint" to if (stonecutter.eval(stonecutter.current.version, ">=26.3")) {
+                ">=${prop("deps.fabric_loader")}"
+            } else "*"
         )
 
         filesMatching("fabric.mod.json") { expand(props) }
