@@ -95,7 +95,7 @@ public class MineLightsConfig {
     public boolean pulseChatKey = true;
 
     public List<String> ledOverrides = new ArrayList<>();
-    public boolean restoreLightingOutsideWorld = true;
+    public boolean restoreLightingOutsideWorld = false;
     public String outsideWorldProfile = "";
 
     public List<String> healthBarKeys = new ArrayList<>(Arrays.asList("F1", "F2", "F3", "F4"));
