@@ -1,15 +1,17 @@
-# MineLights 2.4.1
+# MineLights 2.4.2
+
 ## Changes
-- Choose a fallback target for the keyboard compass: world spawn (default), 0, 0, or player spawn. Player spawn uses your bed or respawn anchor in singleplayer on Fabric and Quilt 1.16+, Forge 1.17+, and NeoForge. Multiplayer, Horizon and older versions use world spawn when it is available. A known player spawn in another dimension has no target.
-- Enable **Ignore Carried Compasses** to use the fallback target even when you carry a compass, lodestone compass or recovery compass. It is off by default.
-- **Spin Compass Without a Target** is on by default. When there is no target, compass keys wobble like Minecraft's needle; turn it off to show biome colors instead.
-- **Lodestone Compass Shimmer** is on by default. Turn it off to keep the lodestone colors without the purple sweep.
-- Use the settings screens or `/minelights set` commands to change these options. Horizon also has controls for the new compass settings.
-- Grouped the Player Status, Key Layout and Colors settings under section titles on Fabric and Quilt 1.16+. The Key Layout page explains when Saturation / Air keys are unused because those bars are merged into the hunger bar.
+
+- Added Minecraft 26.4 and 26.4.1 targets for Fabric, Quilt, Forge and NeoForge.
+- Added an icy blue biome theme for Ice Caves, including their crevasses.
+- On Minecraft 26.4+, health keys turn icy blue during the Freezing effect or when fully frozen.
+- Changed **Use Normal Lighting Outside Worlds** (`restoreLightingOutsideWorld`) to default to off, so lighting turns red outside of a world unless enabled.
 
 ## Compatibility and fixes
 
-- Added translated labels for the compass settings to Forge's built-in settings screens, including older Forge language files.
-- Fixed the settings-menu entry on older Fabric and Quilt versions. Quilt 1.14.4 uses ModMenu 1.7.18 or later; Fabric 26.3 requires Fabric Loader 0.20.1 or later.
-- Made singleplayer spawn lookup safe across world and player changes, and clarified the fallback behavior in the settings descriptions.
-- Compass fallback, carried-compass options, settings sections and lodestone shimmer: [obaba-samich](https://github.com/obaba-samich), in [PR #40](https://github.com/megabytesme/MineLights/pull/40) and [PR #41](https://github.com/megabytesme/MineLights/pull/41).
+- Hardened waypoint angle calculations and Yeelight reply handling.
+- Fixed `/minelights` command suggestions and tab completion on Minecraft 26.4+ and added prefix filtering for setting and value suggestions.
+- Fixed localized server notification messages showing raw translation keys on Quilt when running without QSL/QFAPI.
+- Fixed Forge 26.4+ Mixin loading and development client launching.
+- Fixed Quilt 26.4+ development client launching with Quilt Loader 0.31.0-beta.9.
+- Updated 26.4/26.4.1 dependency versions (Fabric API, Quilt Loader, Mod Menu, Cloth Config, Forge and NeoForge).
