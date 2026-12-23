@@ -71,7 +71,7 @@ import java.util.regex.Pattern;
 public class MineLightsClient implements ClientModInitializer {
     public static final Logger LOGGER = LogManager.getLogger("MineLights");
     public static final String MOD_ID = "minelights";
-    public static final String MOD_VERSION = "2.4.1";
+    public static final String MOD_VERSION = "2.4.2";
     private static Path configDir = Paths.get(".");
     private static String resolvedModVersion = MOD_VERSION;
     private static String resolvedModLoader = "fabric";
@@ -1131,8 +1131,71 @@ public class MineLightsClient implements ClientModInitializer {
     }
 
     //? if >=26.1 {
+    private static volatile String cachedBundledLanguageCode;
+    private static volatile java.util.Map<String, String> cachedBundledTranslations = Collections.emptyMap();
+
+    private static String resolveBundledTranslation(String languageCode, String key, Object[] arguments) {
+        if (key == null) return "";
+        String normalizedCode = (languageCode == null || languageCode.trim().isEmpty())
+                ? "en_us"
+                : languageCode.trim().toLowerCase(java.util.Locale.ROOT);
+        java.util.Map<String, String> translations = cachedBundledTranslations;
+        if (!normalizedCode.equals(cachedBundledLanguageCode)) {
+            translations = loadBundledTranslations(normalizedCode);
+            cachedBundledTranslations = translations;
+            cachedBundledLanguageCode = normalizedCode;
+        }
+        String template = translations.get(key);
+        if (template == null) {
+            return key;
+        }
+        if (arguments == null || arguments.length == 0) {
+            return template;
+        }
+        try {
+            return String.format(java.util.Locale.ROOT, template, arguments);
+        } catch (RuntimeException exception) {
+            return template;
+        }
+    }
+
+    private static java.util.Map<String, String> loadBundledTranslations(String languageCode) {
+        java.util.Map<String, String> result = new java.util.HashMap<>();
+        loadBundledLangFile("en_us", result);
+        if (!"en_us".equals(languageCode)) {
+            loadBundledLangFile(languageCode, result);
+        }
+        return result;
+    }
+
+    private static void loadBundledLangFile(String languageCode, java.util.Map<String, String> target) {
+        String resourcePath = "/assets/minelights/lang/" + languageCode + ".json";
+        try (InputStream stream = MineLightsClient.class.getResourceAsStream(resourcePath)) {
+            if (stream == null) {
+                LOGGER.warn("Bundled translation resource missing: {}", resourcePath);
+                return;
+            }
+            try (InputStreamReader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
+                JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
+                for (java.util.Map.Entry<String, com.google.gson.JsonElement> entry : json.entrySet()) {
+                    if (entry.getValue() != null && entry.getValue().isJsonPrimitive()) {
+                        target.put(entry.getKey(), entry.getValue().getAsString());
+                    }
+                }
+            }
+        } catch (Exception exception) {
+            LOGGER.warn("Could not load bundled translations from {}", resourcePath, exception);
+        }
+    }
+
     private static void sendLocalizedServerMessage(Minecraft client, PendingServerMessage message) {
-        client.player.sendSystemMessage(Component.translatable(message.translationKey, message.arguments));
+        if (net.minecraft.locale.Language.getInstance().has(message.translationKey)) {
+            client.player.sendSystemMessage(Component.translatable(message.translationKey, message.arguments));
+            return;
+        }
+        String languageCode = client.getLanguageManager() != null ? client.getLanguageManager().getSelected() : "en_us";
+        String translated = resolveBundledTranslation(languageCode, message.translationKey, message.arguments);
+        client.player.sendSystemMessage(Component.literal(translated));
     }
     //?} else {
     /* private static void sendLocalizedServerMessage(MinecraftClient client, PendingServerMessage message) {
