@@ -363,6 +363,9 @@ public class PlayerDataCollector {
         playerDto.setIsWithering(player.hasEffect(MobEffects.WITHER));
         //?}
         //?}
+        //? if >=26.4 {
+        /*playerDto.setIsFreezing(player.hasEffect(MobEffects.FREEZING) || player.isFullyFrozen());
+        *///?}
         playerDto.setIsTakingDamage(player.hurtTime > 0);
         updateCompassData(playerDto, player, world);
 

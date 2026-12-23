@@ -48,6 +48,7 @@ public class BiomeData {
         addBiome("GIANT_TREE_TAIGA_HILLS", true, false, 74, 68, 33);
         addBiome("GRAVELLY_MOUNTAINS", true, false, 134, 134, 134);
         addBiome("GROVE", true, true, 196, 196, 196);
+        addBiome("ICE_CAVES", true, true, 100, 190, 235);
         addBiome("ICE_SPIKES", true, true, 173, 216, 230);
         addBiome("JAGGED_PEAKS", true, true, 221, 221, 221);
         addBiome("JUNGLE", true, false, 72, 156, 44);

@@ -773,7 +773,9 @@ public class EffectPainter {
 
         if (MineLightsClient.CONFIG.enableHealthBar) {
             RGBColorDto healthDim = color(MineLightsClient.CONFIG.healthDimColor);
-            RGBColorDto healthFull = color(MineLightsClient.CONFIG.healthColor);
+            RGBColorDto healthFull = player.getIsFreezing()
+                    ? new RGBColorDto(100, 180, 255)
+                    : color(MineLightsClient.CONFIG.healthColor);
             RGBColorDto absorptionColor = color(MineLightsClient.CONFIG.absorptionColor);
             List<String> healthKeys = KeyMap.getHealthBar();
             float healthPerKey = 20.0f / Math.max(1, healthKeys.size());

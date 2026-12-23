@@ -25,6 +25,7 @@ public class PlayerDto {
     private boolean isOnFire;
     private boolean isPoisoned;
     private boolean isWithering;
+    private boolean isFreezing;
     private boolean isTakingDamage;
     private List<WaypointDto> waypoints;
     private CompassState compassState = CompassState.NONE;
@@ -130,6 +131,10 @@ public class PlayerDto {
         return isWithering;
     }
 
+    public boolean getIsFreezing() {
+        return isFreezing;
+    }
+
     public boolean getIsTakingDamage() {
         return isTakingDamage;
     }
@@ -208,6 +213,10 @@ public class PlayerDto {
 
     public void setIsWithering(boolean isWithering) {
         this.isWithering = isWithering;
+    }
+
+    public void setIsFreezing(boolean isFreezing) {
+        this.isFreezing = isFreezing;
     }
 
     public void setIsTakingDamage(boolean isTakingDamage) {
