@@ -28,6 +28,12 @@ impl ConfigFiles for Config {
         Ok(())
     }
 
+    fn delete(&self, path: &ConfigPath) -> Result<(), ConfigFileError> {
+        assert_eq!(path.as_str(), "minelights/settings.json");
+        self.bytes.replace(None);
+        Ok(())
+    }
+
     fn list(
         &self,
         _: &ConfigPath,
