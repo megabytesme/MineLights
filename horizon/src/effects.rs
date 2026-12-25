@@ -524,8 +524,13 @@ impl Painter {
                 } else if player.poisoned {
                     Color(148, 120, 24)
                 } else {
+                    let health_full = if player.freezing {
+                        Color(100, 180, 255)
+                    } else {
+                        packed(settings.health_color)
+                    };
                     packed(settings.health_dim_color).lerp(
-                        packed(settings.health_color),
+                        health_full,
                         (player.health - i as f32 * chunk) / chunk,
                     )
                 };
@@ -1038,6 +1043,7 @@ pub(super) fn biome_color(name: &str) -> Color {
         "GIANT_TREE_TAIGA_HILLS" => Color(74, 68, 33),
         "GRAVELLY_MOUNTAINS" => Color(134, 134, 134),
         "GROVE" => Color(196, 196, 196),
+        "ICE_CAVES" => Color(100, 190, 235),
         "ICE_SPIKES" => Color(173, 216, 230),
         "JAGGED_PEAKS" => Color(221, 221, 221),
         "JUNGLE" => Color(72, 156, 44),

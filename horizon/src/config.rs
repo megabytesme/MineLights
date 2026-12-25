@@ -126,7 +126,7 @@ impl Default for Settings {
             merge_saturation_into_hunger: false,
             saturation_tint_strength: 0.25,
             locator_dot_size: 1.5,
-            restore_lighting_outside_world: true,
+            restore_lighting_outside_world: false,
             outside_world_profile: String::new(),
             led_overrides: Vec::new(),
             health_bar_keys: keys(&["F1", "F2", "F3", "F4"]),

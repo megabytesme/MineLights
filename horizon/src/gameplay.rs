@@ -382,6 +382,7 @@ pub(super) fn snapshot(host: &dyn ClientHost, settings: &Settings) -> Option<Sna
         on_fire: raw.on_fire,
         poisoned: affected("minecraft:poison"),
         withering: affected("minecraft:wither"),
+        freezing: affected("minecraft:freezing"),
         taking_damage: raw.taking_damage,
         in_water: raw.in_water,
         lightning: raw.lightning,

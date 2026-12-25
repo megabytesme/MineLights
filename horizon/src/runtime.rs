@@ -86,6 +86,7 @@ pub(super) struct Snapshot {
     pub(super) on_fire: bool,
     pub(super) poisoned: bool,
     pub(super) withering: bool,
+    pub(super) freezing: bool,
     pub(super) taking_damage: bool,
     pub(super) in_water: bool,
     pub(super) lightning: bool,
