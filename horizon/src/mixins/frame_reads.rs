@@ -58,6 +58,7 @@ fn frame_reads(game: &Game<'_>) {
             game.mount_jumping(),
             !game.creative && !spectator,
             game.experience_recent(),
+            game.experience_bar_pinned(),
         );
         minelights_horizon::FrameReads {
             biome: biome.name.clone(),
