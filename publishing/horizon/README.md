@@ -36,7 +36,7 @@ Supported versions: Horizon `26.3 - 26.4.1` (latest `2.4.3-26.4.1` targets Minec
 
 ### 1. Before Launching
 
-- **Native-code trust**: In Horizon Launcher, allow **native-code trust** when prompted so Horizon can compile MineLights for the pinned build (`ee172b7`).
+- **Native-code trust**: In Horizon Launcher, allow **native-code trust** when prompted so Horizon can compile MineLights for the pinned build (`0ee5716`).
 - **OpenRGB users**: Open OpenRGB, go to the **SDK Server** tab, and click **Start Server** (`127.0.0.1:6742` by default). Keep OpenRGB running while Horizon is open.
 - **Other RGB software (Windows)**: Make sure your hardware's companion app (iCUE, G HUB, Synapse, MSI Center, Armoury Crate, SteelSeries GG, or Wootility) is running.
 

@@ -43,7 +43,7 @@ MineLights is a Minecraft Fabric, Quilt, Forge, NeoForge and [Horizon](https://p
 
 - **OpenRGB users**: Open OpenRGB, go to the **SDK Server** tab, and click **Start Server** (`127.0.0.1:6742` by default). Keep OpenRGB running while you play.
 - **Other RGB software (Windows)**: Make sure your hardware's companion app (iCUE, G HUB, Synapse, MSI Center, Armoury Crate, SteelSeries GG, or Wootility) is running.
-- **Horizon users**: In Horizon Launcher, allow **native-code trust** when prompted so MineLights can compile for the pinned Horizon build (`ee172b7`).
+- **Horizon users**: In Horizon Launcher, allow **native-code trust** when prompted so MineLights can compile for the pinned Horizon build (`0ee5716`).
 
 ### 2. On the Title Screen
 
