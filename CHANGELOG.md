@@ -1,17 +1,6 @@
-# MineLights 2.4.2
+# MineLights 2.4.3
 
 ## Changes
 
-- Added Minecraft 26.4 and 26.4.1 targets for Fabric, Quilt, Forge and NeoForge.
-- Added an icy blue biome theme for Ice Caves, including their crevasses.
-- On Minecraft 26.4+, health keys turn icy blue during the Freezing effect or when fully frozen.
-- Changed **Use Normal Lighting Outside Worlds** (`restoreLightingOutsideWorld`) to default to off, so lighting turns red outside of a world unless enabled.
-
-## Compatibility and fixes
-
-- Hardened waypoint angle calculations and Yeelight reply handling.
-- Fixed `/minelights` command suggestions and tab completion on Minecraft 26.4+ and added prefix filtering for setting and value suggestions.
-- Fixed localized server notification messages showing raw translation keys on Quilt when running without QSL/QFAPI.
-- Fixed Forge 26.4+ Mixin loading and development client launching.
-- Fixed Quilt 26.4+ development client launching with Quilt Loader 0.31.0-beta.9.
-- Updated 26.4/26.4.1 dependency versions (Fabric API, Quilt Loader, Mod Menu, Cloth Config, Forge and NeoForge).
+- On Minecraft 1.17+ (Fabric, Quilt, Forge, NeoForge) and Horizon, health keys now turn icy blue as soon as you begin freezing in powder snow (`getTicksFrozen() > 0` / `ticks_frozen > 0`), in addition to the Freezing effect on Minecraft 26.4+.
+- Updated the Horizon native build pin to Minecraft 26.4.1 on Horizon commit `0ee5716f88bfaa425dfff7755b64244b5e99f17d`.

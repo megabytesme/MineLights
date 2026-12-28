@@ -1,6 +1,6 @@
 MineLights is a Minecraft Fabric, Quilt, Forge, NeoForge and [Horizon](https://playhorizon.dev/mods/minelights) mod that brings your world to life with dynamic RGB lighting effects for your peripherals. It targets Minecraft versions from 1.14.3 onward on Fabric, 1.14.4 onward on Quilt, Forge releases from 1.7.2 onward, NeoForge releases from 1.20.2 onward and Horizon releases from 26.3 onward.
 
-Supported versions: Horizon `26.3 - 26.4.1` (latest `2.4.2-26.4.1` targets Minecraft `26.4.1` on Horizon commit `ee172b7b26ebc080a62d0914363e5e3c4de68c84`; older `26.3` is covered by `2.4.1`). Horizon Launcher compiles it for the pinned build. Native code runs with your account permissions and requires enabling native-code trust in the launcher.
+Supported versions: Horizon `26.3 - 26.4.1` (latest `2.4.3-26.4.1` targets Minecraft `26.4.1` on Horizon commit `0ee5716f88bfaa425dfff7755b64244b5e99f17d`; older `26.3` is covered by `2.4.1`). Horizon Launcher compiles it for the pinned build. Native code runs with your account permissions and requires enabling native-code trust in the launcher.
 
 *Also available for Java Minecraft (Fabric, Quilt, Forge, and NeoForge) on [Modrinth](https://modrinth.com/mod/minelights).*
 

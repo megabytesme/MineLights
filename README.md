@@ -112,7 +112,7 @@ MineLights is a Minecraft Fabric, Quilt, Forge, NeoForge and [Horizon](https://p
 ### Horizon
 
 - Install **MineLights** directly from the Horizon Launcher or **[playhorizon.dev/mods/minelights](https://playhorizon.dev/mods/minelights)**.
-- Version `2.4.2-26.4.1` targets Minecraft `26.4.1` on Horizon commit `ee172b7b26ebc080a62d0914363e5e3c4de68c84` (older `26.3` is supported by `2.4.1`). Because it is a native source package, Horizon Launcher compiles it for that pinned build and requires enabling native-code trust.
+- Version `2.4.3-26.4.1` targets Minecraft `26.4.1` on Horizon commit `0ee5716f88bfaa425dfff7755b64244b5e99f17d` (older `26.3` is supported by `2.4.1`). Because it is a native source package, Horizon Launcher compiles it for that pinned build and requires enabling native-code trust.
 - MineLights Server uses authenticated V2 and pinned TLS for remote pairing.
 
 ### OpenRGB Setup (Optional)

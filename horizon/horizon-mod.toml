@@ -1,6 +1,6 @@
 id = "minelights"
 name = "MineLights"
-version = "2.4.2"
+version = "2.4.3"
 description = "MineLights brings RGB lighting integrations to Horizon."
 authors = ["MegaBytesMe"]
 license = "CC-BY-NC-SA-4.0"
@@ -12,7 +12,7 @@ capabilities = ["registries"]
 
 [native]
 game = "26.4.1"
-horizon = "ee172b7b26ebc080a62d0914363e5e3c4de68c84"
+horizon = "0ee5716f88bfaa425dfff7755b64244b5e99f17d"
 mixins = "4b21053b491513f3991272cca1898e39889de06c"
 
 # Reuse the engine's Rustls and ring so the native build links one provider.

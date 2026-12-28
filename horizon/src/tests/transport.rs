@@ -146,7 +146,7 @@ fn send(peer: &mut Tls, message_type: u16, body: Value) {
 fn authenticate(peer: &mut Tls, accepted: bool) {
     let hello = read(peer, 1);
     assert_eq!(hello["client_id"], CLIENT_ID);
-    assert_eq!(hello["app_version"], "2.4.2");
+    assert_eq!(hello["app_version"], "2.4.3");
     send(
         peer,
         2,
