@@ -34,6 +34,7 @@ pub struct FrameReads {
     // return None for the client player. Keep the original client observations.
     pub air: i32,
     pub on_fire: bool,
+    pub freezing: bool,
     pub in_water: bool,
     pub lightning: bool,
     pub end_flash: f32,
@@ -382,7 +383,7 @@ pub(super) fn snapshot(host: &dyn ClientHost, settings: &Settings) -> Option<Sna
         on_fire: raw.on_fire,
         poisoned: affected("minecraft:poison"),
         withering: affected("minecraft:wither"),
-        freezing: affected("minecraft:freezing"),
+        freezing: raw.freezing || affected("minecraft:freezing"),
         taking_damage: raw.taking_damage,
         in_water: raw.in_water,
         lightning: raw.lightning,

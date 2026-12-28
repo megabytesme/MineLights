@@ -99,6 +99,7 @@ fn frame_reads(game: &Game<'_>) {
             taking_damage: player.health.hurt.hurt_time > 0,
             air: player.air,
             on_fire: player.fire_ticks > 0,
+            freezing: player.ticks_frozen > 0,
             in_water: player.fluids.was_touching_water,
             lightning: game.flash > 0,
             end_flash: game.end_flash_for_pack(1.0).0,
