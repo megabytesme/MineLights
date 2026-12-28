@@ -864,17 +864,31 @@ def cmd_animate(args) -> None:
     if ext == ".webp":
         _save_webp_fit(rendered, args.out)
     else:
-        palette_src = rendered[len(rendered) // 2].quantize(colors=256, method=Image.Quantize.MEDIANCUT)
-        quantized = [fr.quantize(palette=palette_src, dither=Image.Dither.NONE) for fr in rendered]
-        quantized[0].save(
-            args.out,
-            save_all=True,
-            append_images=quantized[1:],
-            duration=durations,
-            loop=0,
-            optimize=False,
-        )
-        print(f"Saved GIF {args.out} ({len(rendered)} frames, {total_s:.1f}s @ {eff_fps:.1f}fps, {os.path.getsize(args.out) // 1024} KB)")
+        max_bytes = int(args.max_mb * 1024 * 1024) if args.max_mb and args.max_mb > 0 else 0
+        # Try native width first, then step down resolution + frame decimation if needed to stay under max_bytes
+        attempts = [
+            (rendered, durations, rendered[0].size[0]),
+            ([fr.resize((960, 540), Image.Resampling.LANCZOS) for fr in rendered], durations, 960),
+            ([fr.resize((800, 450), Image.Resampling.LANCZOS) for fr in rendered], durations, 800),
+            ([fr.resize((640, 360), Image.Resampling.LANCZOS) for fr in rendered], durations, 640),
+        ]
+        for cand_frames, cand_durs, w_tag in attempts:
+            palette_src = cand_frames[len(cand_frames) // 2].quantize(colors=256, method=Image.Quantize.MEDIANCUT)
+            quantized = [fr.quantize(palette=palette_src, dither=Image.Dither.NONE) for fr in cand_frames]
+            quantized[0].save(
+                args.out,
+                save_all=True,
+                append_images=quantized[1:],
+                duration=cand_durs,
+                loop=0,
+                optimize=True,
+            )
+            sz = os.path.getsize(args.out)
+            if not max_bytes or sz <= max_bytes:
+                print(f"Saved GIF {args.out} ({len(cand_frames)} frames, {w_tag}px, {sum(cand_durs)/1000:.1f}s @ {eff_fps:.1f}fps, {sz // 1024} KB)")
+                break
+        else:
+            print(f"Saved GIF {args.out} ({len(rendered)} frames, {os.path.getsize(args.out) // 1024} KB)")
 
     if args.webp and ext != ".webp":
         os.makedirs(os.path.dirname(os.path.abspath(args.webp)), exist_ok=True)
